@@ -1,0 +1,25 @@
+#![no_std]
+#![forbid(unsafe_code)]
+//! Offline verification for a bounded Ed25519 profile of Biscuit 7.
+//! A verified signature chain alone never authorizes an operation.
+
+mod chain;
+mod wire;
+pub use chain::{MAX_BLOCKS, MAX_TOKEN, Root, Verified, verify};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum Error {
+    Malformed,
+    Unsupported,
+    Algorithm,
+    Version,
+    Limit,
+    Scratch,
+    RootId,
+    Key,
+    Signature,
+    Proof,
+    Revoked,
+}
+pub type Result<T> = core::result::Result<T, Error>;

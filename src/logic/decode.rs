@@ -57,7 +57,7 @@ fn text(b: &[u8]) -> Result<&str> {
     core::str::from_utf8(b).map_err(|_| Error::Malformed)
 }
 
-fn signed_by(t: &Verified<'_>, key: &[u8; 32]) -> u16 {
+pub(super) fn signed_by(t: &Verified<'_>, key: &[u8; 32]) -> u16 {
     let mut mask = 0;
     for i in 1..t.block_count() {
         if t.external_key(i) == Some(key) {

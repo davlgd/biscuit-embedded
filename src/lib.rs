@@ -7,7 +7,10 @@ mod chain;
 mod logic;
 mod wire;
 pub use chain::{MAX_BLOCKS, MAX_TOKEN, Root, Verified, verify};
-pub use logic::{Stats, Term, Workspace};
+pub use logic::{
+    Check, CheckKind, Comparison, Decision, Derivation, Effect, Filter, Policy, Predicate, Query,
+    Request, Scope, Stats, Term, Workspace,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]

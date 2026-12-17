@@ -1,6 +1,9 @@
 use crate::{Error, Result, Verified};
 
+mod api;
 mod decode;
+mod eval;
+pub use api::*;
 
 const APP: u16 = 1 << crate::MAX_BLOCKS;
 const MAX_JOIN: usize = 32;
@@ -156,6 +159,7 @@ impl Default for Workspace<'_> {
     }
 }
 impl<'a> Workspace<'a> {
+    #[inline(always)]
     pub const fn new() -> Self {
         Self {
             symbols: Pool::new(""),

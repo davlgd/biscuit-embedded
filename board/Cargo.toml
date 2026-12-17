@@ -1,0 +1,25 @@
+[package]
+name = "embedded-bench"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+biscuit-embedded = { path = "..", optional = true }
+
+[features]
+station = ["dep:biscuit-embedded"]
+local = ["station"]
+control = []
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[profile.release.package.biscuit-embedded]
+overflow-checks = true

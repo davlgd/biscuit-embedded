@@ -5,7 +5,7 @@ fn receive(raw: &[u8], op: &str) -> Result<Decision> {
     let root = Root::new(include_bytes!("../tests/data/root.pub"));
     let mut scratch = [0; 512];
     let chain = verify(raw, root, &[], &mut scratch)?;
-    common::decide(&mut Workspace::new(), &chain, op)
+    common::decide(&mut const { Workspace::new() }, &chain, op)
 }
 
 fn main() -> Result<()> {

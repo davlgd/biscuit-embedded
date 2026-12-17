@@ -1,7 +1,6 @@
 #![no_std]
 #![forbid(unsafe_code)]
-//! Offline verification for a bounded Ed25519 profile of Biscuit 7.
-//! A verified signature chain alone never authorizes an operation.
+#![doc = include_str!("../README.md")]
 
 mod chain;
 mod logic;

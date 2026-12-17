@@ -53,14 +53,16 @@ pub unsafe extern "C" fn bench_once(index: u32) -> i32 {
         let (scratch, w) = unsafe {
             static mut SCRATCH: [u8; 512] = [0; 512];
             static mut STORE: Workspace<'static> = Workspace::new();
-            (&mut *(&raw mut SCRATCH), &mut *(&raw mut STORE))
+            let scratch = &raw mut SCRATCH;
+            let store = &raw mut STORE;
+            (&mut *scratch, &mut *store)
         };
         #[cfg(feature = "local")]
-        let (scratch, w) = (&mut [0u8; 512], &mut Workspace::new());
+        let (scratch, w) = (&mut [0u8; 512], &mut const { Workspace::new() });
         let Ok(v) = verify(raw, Root::new(key), &[], scratch) else {
             return 1;
         };
-        if index % 3 == 0 {
+        if index.is_multiple_of(3) {
             return i32::from(w.decode(&v).is_err());
         }
         let op = if index % 3 == 1 {

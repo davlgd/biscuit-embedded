@@ -65,10 +65,12 @@ impl<'q, 'a> Query<'q, 'a> {
             ..Self::new(&[])
         }
     }
+    /// Set all trust scopes, replacing any previous list. An empty list restores default trust.
     pub const fn trusting(mut self, scopes: &'q [Scope<'q>]) -> Self {
         self.scopes = scopes;
         self
     }
+    /// Set the complete conjunction of filters, replacing any previous list.
     pub const fn filter(mut self, filters: &'q [Filter<'a>]) -> Self {
         self.filters = filters;
         self
@@ -244,6 +246,21 @@ impl<'a> Workspace<'a> {
             queries: self.rules.since(start),
             kind,
         })
+    }
+
+    /// Recheck the root, signatures and revocation list for this request.
+    /// Only an explicit Allow is a grant. For preverified input see authorize().
+    pub fn decide(
+        &mut self,
+        raw: &'a [u8],
+        root: crate::Root<'_>,
+        revoked: &[[u8; 64]],
+        scratch: &mut [u8],
+        request: &Request<'_, 'a>,
+    ) -> Result<Decision> {
+        self.reset();
+        let token = crate::verify(raw, root, revoked, scratch)?;
+        self.authorize(&token, request)
     }
 
     /// Decode from scratch, import trusted application data, derive facts,

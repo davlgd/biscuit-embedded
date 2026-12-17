@@ -186,3 +186,93 @@ fn resource_join_and_date_filter() {
         );
     }
 }
+
+#[test]
+fn one_call_rechecks_revocations() {
+    let mut w = Workspace::new();
+    let mut scratch = [0; 512];
+    let request = Request::new(&[], ALLOW);
+    let id = *one().revocation_ids().next().unwrap();
+    let raw = include_bytes!("data/1.bc");
+    let root = Root::new(include_bytes!("data/root.pub"));
+    assert_eq!(
+        w.decide(raw, root, &[], &mut scratch, &request),
+        Ok(Decision::Allow { policy: 0 })
+    );
+    assert_eq!(
+        w.decide(raw, root, &[id], &mut scratch, &request),
+        Err(Error::Revoked)
+    );
+    assert_eq!(
+        w.decide(raw, root, &[], &mut [], &request),
+        Err(Error::Scratch)
+    );
+    assert_eq!(
+        w.decide(raw, root, &[], &mut scratch, &request),
+        Ok(Decision::Allow { policy: 0 })
+    );
+}
+
+#[test]
+fn joins_and_variables_are_bounded_before_execution() {
+    let mut w = Workspace::new();
+    let v = one();
+    let body = [P::new("x", &[]); 33];
+    for (parts, expected) in [
+        (&body[..32], Ok(Decision::NoMatch)),
+        (&body[..], Err(Error::Limit)),
+    ] {
+        let q = [Q::new(parts)];
+        assert_eq!(
+            w.authorize(&v, &Request::new(&[], &[Policy::allow(&q)])),
+            expected
+        );
+    }
+    let variables: [Term; 13] = core::array::from_fn(|i| Var(i as u32));
+    let query = [P::new("x", &variables)];
+    assert_eq!(
+        w.authorize(&v, &Request::new(&[], &[Policy::allow(&[Q::new(&query)])])),
+        Err(Error::Limit)
+    );
+    assert_eq!(
+        w.authorize(
+            &v,
+            &Request {
+                max_steps: 0,
+                ..Request::new(&[], ALLOW)
+            }
+        ),
+        Err(Error::Work)
+    );
+}
+#[test]
+fn recursion_stops_at_a_fixed_point() {
+    let mut w = Workspace::new();
+    let v = one();
+    let facts = [
+        P::new("path", &[Int(1), Int(2)]),
+        P::new("edge", &[Int(2), Int(3)]),
+        P::new("edge", &[Int(3), Int(2)]),
+        P::new("edge", &[Int(3), Int(4)]),
+    ];
+    let body = [
+        P::new("path", &[Var(1), Var(2)]),
+        P::new("edge", &[Var(2), Var(3)]),
+    ];
+    let rules = [Derivation {
+        head: P::new("path", &[Var(1), Var(3)]),
+        when: Q::new(&body),
+    }];
+    let query = [P::new("path", &[Int(1), Int(4)])];
+    let q = [Q::new(&query)];
+    let policies = [Policy::allow(&q)];
+    let r = Request {
+        rules: &rules,
+        ..Request::new(&facts, &policies)
+    };
+    assert_eq!(w.authorize(&v, &r), Ok(Decision::Allow { policy: 0 }));
+    assert_eq!(
+        w.authorize(&v, &Request::new(&facts, &policies)),
+        Ok(Decision::NoMatch)
+    );
+}

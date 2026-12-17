@@ -4,8 +4,10 @@
 //! A verified signature chain alone never authorizes an operation.
 
 mod chain;
+mod logic;
 mod wire;
 pub use chain::{MAX_BLOCKS, MAX_TOKEN, Root, Verified, verify};
+pub use logic::{Stats, Term, Workspace};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
@@ -21,5 +23,10 @@ pub enum Error {
     Signature,
     Proof,
     Revoked,
+    Symbol,
+    Unbound,
+    Expression,
+    Work,
+    NoPolicy,
 }
 pub type Result<T> = core::result::Result<T, Error>;

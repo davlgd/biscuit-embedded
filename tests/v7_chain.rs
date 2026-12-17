@@ -39,3 +39,24 @@ fn official_chains() {
         }
     }
 }
+
+#[test]
+fn external_signature_is_required_and_fields_are_unique() {
+    let root = Root::new(ROOT);
+    let mut scratch = [0; 1024];
+    let mut raw = include_bytes!("v7/24.bc").to_vec();
+    let chain = verify(&raw, root, &[], &mut scratch).unwrap();
+    let external = chain.external_key(1).unwrap();
+    let index = raw.windows(32).rposition(|w| w == external).unwrap();
+    raw[index..index + 32].copy_from_slice(ROOT);
+    assert_eq!(
+        verify(&raw, root, &[], &mut scratch).err(),
+        Some(Error::Signature)
+    );
+    let mut raw = include_bytes!("v7/20.bc").to_vec();
+    raw.extend([8, 1, 8, 1]);
+    assert_eq!(
+        verify(&raw, root, &[], &mut scratch).err(),
+        Some(Error::Malformed)
+    );
+}

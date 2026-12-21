@@ -262,3 +262,6 @@ pub fn verify<'a>(
         sealed: proof.0 == 2,
     })
 }
+
+#[cfg(feature = "attenuation")]
+pub(crate) mod attenuation;

@@ -32,3 +32,6 @@ pub enum Error {
     NoPolicy,
 }
 pub type Result<T> = core::result::Result<T, Error>;
+
+#[cfg(feature = "attenuation")]
+pub use chain::attenuation::seal_for_read;

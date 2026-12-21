@@ -100,6 +100,10 @@ impl<'a> Workspace<'a> {
             (5, Set(a), Int(_) | Date(_) | Bool(_) | Str(_) | Bytes(_)) => {
                 Bool(self.members.slice(a.0).contains(&y))
             }
+            (8, Str(s), Str(pattern)) => {
+                let pattern = matches::Pattern::parse(pattern)?;
+                Bool(pattern.test(s, &mut || budget.step())?)
+            }
             (9, Int(a), Int(b)) => integer(a.checked_add(b))?,
             (9, Str(_), Str(_)) => return Err(Error::Unsupported),
             (10, Int(a), Int(b)) => integer(a.checked_sub(b))?,

@@ -276,3 +276,22 @@ fn recursion_stops_at_a_fixed_point() {
         Ok(Decision::NoMatch)
     );
 }
+
+#[test]
+fn diagnostic_counts_reset_on_a_new_request() {
+    let mut w = Workspace::new();
+    let v = one();
+    w.decode(&v).unwrap();
+    assert!(w.stats().facts > 0);
+    let r = w.decide(
+        &[],
+        Root::new(include_bytes!("data/root.pub")),
+        &[],
+        &mut [0; 256],
+        &Request::new(&[], ALLOW),
+    );
+    assert!(r.is_err());
+    assert_eq!(Decision::allowed_policy(r), None);
+    assert_eq!(w.stats().facts, 0);
+    assert_eq!(w.stats().terms, 0);
+}

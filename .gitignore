@@ -1,0 +1,14 @@
+/sdk/
+/trial/
+/sdk-install.log
+/target/
+/board/target/
+/board/build-*/
+/board/results/
+/board/logs/
+/board/sdkconfig*
+!/board/sdkconfig.defaults
+*.log
+__pycache__/
+.ruff_cache
+!/measurements/*.log

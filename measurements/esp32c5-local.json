@@ -1,0 +1,57 @@
+{
+    "version": "1.2",
+    "total_size": 262458,
+    "layout": [
+        {
+            "name": "Flash",
+            "total": 0,
+            "used": 221866,
+            "free": 0,
+            "parts": {
+                ".text": {
+                    "size": 138354
+                },
+                ".rodata": {
+                    "size": 83036
+                },
+                ".appdesc": {
+                    "size": 256
+                },
+                ".init_array": {
+                    "size": 204
+                },
+                ".tdata": {
+                    "size": 16
+                }
+            }
+        },
+        {
+            "name": "HP SRAM",
+            "total": 320928,
+            "used": 44996,
+            "free": 275932,
+            "parts": {
+                ".text": {
+                    "size": 34354
+                },
+                ".data": {
+                    "size": 6442
+                },
+                ".bss": {
+                    "size": 4200
+                }
+            }
+        },
+        {
+            "name": "LP SRAM",
+            "total": 16384,
+            "used": 24,
+            "free": 16360,
+            "parts": {
+                ".rtc_reserved": {
+                    "size": 24
+                }
+            }
+        }
+    ]
+}

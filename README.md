@@ -65,4 +65,4 @@ Run `cargo test --locked` for host tests. Run `bash tools/check.sh` for formatti
 
 This independent implementation is experimental. The application must supply its trusted root and fresh revocation policy. Use [the review guide](AGENTS.md) and run the checks above. AI-assisted contributions are welcome without mandatory disclosure. Report security concerns privately to the maintainer. Keep tokens and device credentials out of issues and logs.
 
-Distributed under [Apache-2.0](LICENSE). The [C implementation](https://github.com/davlgd/biscuit-c) is separate. See also [shared tests](https://github.com/davlgd/biscuit-embedded-tests) and [Atelier](https://github.com/davlgd/biscuit-atelier).
+Distributed under [Apache-2.0](https://github.com/davlgd/biscuit-embedded/blob/main/LICENSE). The [C implementation](https://github.com/davlgd/biscuit-c) is separate. See also [shared tests](https://github.com/davlgd/biscuit-embedded-tests) and [Atelier](https://github.com/davlgd/biscuit-atelier).

@@ -16,3 +16,4 @@ jobs:
       - run: rustup toolchain install 1.100.1 --profile minimal --component rust-src,clippy,rustfmt
       - run: rustup override set 1.100.1
       - run: bash tools/check.sh
+      - run: git diff --exit-code -- measurements/station.csv

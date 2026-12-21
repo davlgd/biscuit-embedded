@@ -1,3 +1,4 @@
+use super::decode::Signers;
 use super::*;
 
 /// Names and scalar data are borrowed for the workspace lifetime. The list
@@ -17,6 +18,8 @@ impl<'q, 'a> Predicate<'q, 'a> {
 pub enum Scope<'q> {
     Authority,
     SignedBy(&'q [u8; 32]),
+    #[cfg(any(feature = "p256", feature = "p384"))]
+    SignedByKey(PublicKey<'q>),
 }
 
 #[derive(Clone, Copy)]
@@ -181,9 +184,9 @@ impl<'a> Workspace<'a> {
         })
     }
 
-    fn local_rule(
+    fn local_rule<S: Copy>(
         &mut self,
-        token: &Verified<'a>,
+        token: &Verified<'a, S>,
         head: Option<Pattern<'a>>,
         q: Query<'_, 'a>,
     ) -> Result<()> {
@@ -197,7 +200,9 @@ impl<'a> Workspace<'a> {
         for s in q.scopes {
             trust |= match s {
                 Scope::Authority => 1,
-                Scope::SignedBy(k) => decode::signed_by(token, k),
+                Scope::SignedBy(k) => token.signed_by(PublicKey::Ed25519(k)),
+                #[cfg(any(feature = "p256", feature = "p384"))]
+                Scope::SignedByKey(k) => token.signed_by(*k),
             };
         }
         let start = self.body.len;
@@ -240,9 +245,9 @@ impl<'a> Workspace<'a> {
         self.validate_rule(r)?;
         self.rules.push(r)
     }
-    fn group(
+    fn group<S: Copy>(
         &mut self,
-        token: &Verified<'a>,
+        token: &Verified<'a, S>,
         any: &[Query<'_, 'a>],
         kind: CheckKind,
     ) -> Result<Group> {
@@ -274,11 +279,25 @@ impl<'a> Workspace<'a> {
         self.authorize(&token, request)
     }
 
+    /// Recheck a mixed chain and its revocation list before each decision.
+    pub fn decide_with(
+        &mut self,
+        raw: &'a [u8],
+        trust: crate::Trust<'_>,
+        revoked: &[&[u8]],
+        scratch: &mut [u8],
+        request: &Request<'_, 'a>,
+    ) -> Result<Decision> {
+        self.reset();
+        let token = crate::verify_with(raw, trust, revoked, scratch)?;
+        self.authorize(&token, request)
+    }
+
     /// Decode from scratch, import trusted application data, derive facts,
     /// enforce all checks and select the first matching policy.
-    pub fn authorize(
+    pub fn authorize<S: Copy>(
         &mut self,
-        token: &Verified<'a>,
+        token: &Verified<'a, S>,
         request: &Request<'_, 'a>,
     ) -> Result<Decision> {
         self.decode(token)?;

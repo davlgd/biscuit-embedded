@@ -61,7 +61,13 @@ pub fn seal_for_read<'out>(
     let previous = chain.revocation_ids().last().ok_or(Error::Proof)?;
     let ephemeral = SigningKey::from_bytes(fresh);
     let public = ephemeral.verifying_key().to_bytes();
-    if public == *root.key || chain.blocks.iter().flatten().any(|b| *b.next == public) {
+    if public == *root.key
+        || chain
+            .blocks
+            .iter()
+            .flatten()
+            .any(|b| b.next == PublicKey::Ed25519(&public))
+    {
         return Err(Error::Key);
     }
     let mut msg = Message { scratch, len: 0 };

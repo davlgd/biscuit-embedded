@@ -5,7 +5,9 @@
 mod chain;
 mod logic;
 mod wire;
-pub use chain::{MAX_BLOCKS, MAX_TOKEN, Root, Verified, verify};
+pub use chain::{
+    Algorithms, MAX_BLOCKS, MAX_TOKEN, PublicKey, Root, Trust, Verified, verify, verify_with,
+};
 pub use logic::{
     Check, CheckKind, Comparison, Decision, Derivation, Effect, Filter, Policy, Predicate, Query,
     Request, Scope, Stats, Term, Workspace,

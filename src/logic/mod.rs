@@ -1,4 +1,4 @@
-use crate::{Error, Result, Verified};
+use crate::{Error, PublicKey, Result, Verified};
 
 mod api;
 mod decode;
@@ -143,7 +143,7 @@ pub struct Stats {
 /// Every load invalidates the previous logical contents, including after an error.
 pub struct Workspace<'a> {
     symbols: Pool<&'a str, 96>,
-    keys: Pool<&'a [u8; 32], 16>,
+    keys: Pool<PublicKey<'a>, 16>,
     facts: Pool<Fact<'a>, 80>,
     terms: Pool<Term<'a>, 256>,
     members: Pool<Term<'a>, 64>,
@@ -164,7 +164,7 @@ impl<'a> Workspace<'a> {
     pub const fn new() -> Self {
         Self {
             symbols: Pool::new(""),
-            keys: Pool::new(&[0; 32]),
+            keys: Pool::new(PublicKey::Ed25519(&[0; 32])),
             facts: Pool::new(Fact {
                 pred: Pattern::EMPTY,
                 origin: 0,
@@ -210,7 +210,7 @@ impl<'a> Workspace<'a> {
 
     /// Validate every signed block and resolve references at its point of use.
     /// This does not evaluate checks or grant access.
-    pub fn decode(&mut self, token: &Verified<'a>) -> Result<Stats> {
+    pub fn decode<S: Copy>(&mut self, token: &Verified<'a, S>) -> Result<Stats> {
         self.reset();
         for index in 0..token.block_count() {
             self.block(token, index)?;

@@ -1,6 +1,6 @@
 # biscuit-embedded
 
-Verify Ed25519 Biscuit tokens and evaluate a bounded Datalog profile offline. This experimental Rust library targets constrained devices. It uses `no_std`, forbids unsafe code in the crate, has no allocator and depends directly on ed25519-dalek 3.0.0. The independent firmware benchmark contains an ESP-IDF entry point and a small Rust FFI adapter.
+Verify Biscuit tokens and evaluate a bounded Datalog profile offline. This experimental Rust library targets constrained devices. It uses `no_std`, forbids unsafe code in the crate, has no allocator and uses ed25519-dalek 3.0.0 by default. The independent firmware benchmark contains an ESP-IDF entry point and a small Rust FFI adapter.
 
 The default verifier covers a subset of [Biscuit 7.0.0](https://docs.rs/biscuit-auth/7.0.0/biscuit_auth/). The [compatibility report](REPORT.md) lists supported operations, memory costs and the cases still outside the profile. The original measurements use emulation. Cross-compilation checks library portability only.
 
@@ -48,6 +48,28 @@ Only `Ok(Decision::Allow { .. })` grants access. Explicit denial, failed checks 
 - `Workspace::decode` validates the supported payload schema. `Workspace::authorize` reloads the verified token, derives facts, checks all obligations and applies policies in order. Prefer `decide` to refresh trust and revocation on every call.
 - Application requests use [typed predicates and queries](src/logic/api.rs). A query joins all predicates and applies all filters. A check or policy uses the disjunction of its queries. Use `Query::always()` for an explicit catch-all. Both `filter` and `trusting` replace their entire list. An empty scope list restores default trust.
 - Authorizer queries trust local and authority facts by default. An explicit scope retains local facts and selects the listed authorities or external signing keys. Every derived fact retains the origin of its rule and of every input fact. Use authoritative application predicates carefully, including when trusting issuer facts of the same name.
+
+## Optional ECDSA verification
+
+Enable Cargo features `p384` or `p256` independently for RustCrypto 0.14.0 with default features disabled. Both support compressed SEC1 keys and canonical DER signatures. The Ed25519 entry points `verify`, `Workspace::decide` and `seal_for_read` keep their original restrictions even when features are enabled.
+
+With the `p384` feature, for an Ed25519 root permitting P-384 delegation and only P-384 third parties, use the following policy.
+
+```rust
+# #[cfg(feature="p384")]
+# {
+use biscuit_embedded::{Algorithms, Root, Trust};
+# let configured_root = &[0u8;32];
+let mut trust = Trust::from(Root::new(configured_root));
+trust.allowed = Algorithms::ED25519.with(Algorithms::P384);
+trust.external = Algorithms::P384;
+trust.min_signature_version = 1;
+# }
+```
+
+Pass this policy and a fresh list of borrowed revocation records to `Workspace::decide_with`. For an ECDSA root set `trust.key` to a trusted `PublicKey::P384` or `PublicKey::P256`. Every signer and next key must be permitted globally. The external allowlist further restricts third parties. Select trusted keys independently of the token and use `Scope::SignedByKey` to import their facts.
+
+`verify_with` returns the authenticated chain with typed third-party keys via `signer`. Its `revocation_ids()` iterator yields the transmitted signature of each block. Supply issuer records in full, including variable-length DER identifiers. Verification recognizes equivalent ECDSA identifiers by normalizing local copies. It checks up to 256 records of 1–104 bytes per request, potentially parsing every record for every ECDSA block. Budget stack separately from scratch and workspace. Open proofs are borrowed secrets and require the same protection as the original receive buffer.
 
 ## Storage
 

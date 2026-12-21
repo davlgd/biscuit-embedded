@@ -37,7 +37,7 @@ const DEFAULTS: [&str; 28] = [
 
 #[derive(Clone, Copy)]
 struct Context<'t, 'a> {
-    token: &'t Verified<'a>,
+    token: &'t dyn Signers<'a>,
     symbols: u16,
     keys: u16,
     version: u32,
@@ -57,14 +57,19 @@ fn text(b: &[u8]) -> Result<&str> {
     core::str::from_utf8(b).map_err(|_| Error::Malformed)
 }
 
-pub(super) fn signed_by(t: &Verified<'_>, key: &[u8; 32]) -> u16 {
-    let mut mask = 0;
-    for i in 1..t.block_count() {
-        if t.external_key(i) == Some(key) {
-            mask |= 1 << i
+pub(super) trait Signers<'a> {
+    fn signed_by(&self, key: PublicKey<'_>) -> u16;
+}
+impl<'a, S: Copy> Signers<'a> for Verified<'a, S> {
+    fn signed_by(&self, key: PublicKey<'_>) -> u16 {
+        let mut mask = 0;
+        for i in 1..self.block_count() {
+            if self.signer(i) == Some(key) {
+                mask |= 1 << i;
+            }
         }
+        mask
     }
-    mask
 }
 
 impl<'a> Workspace<'a> {
@@ -96,15 +101,15 @@ impl<'a> Workspace<'a> {
                     .slice(self.keys.since(c.keys))
                     .get(id)
                     .ok_or(Error::Symbol)?;
-                Ok(signed_by(c.token, k))
+                Ok(c.token.signed_by(*k))
             }
             _ => Err(Error::Unsupported),
         }
     }
 
-    pub(super) fn block(&mut self, token: &Verified<'a>, index: usize) -> Result<()> {
+    pub(super) fn block<S: Copy>(&mut self, token: &Verified<'a, S>, index: usize) -> Result<()> {
         let raw = token.payload(index).ok_or(Error::Malformed)?;
-        let isolated = token.external_key(index).is_some();
+        let isolated = token.signer(index).is_some();
         let symbols = if isolated { self.symbols.len } else { 0 };
         let keys = if isolated { self.keys.len } else { 0 };
         let mut fields = Fields(raw);
@@ -125,7 +130,7 @@ impl<'a> Workspace<'a> {
                 3 => once(&mut version, v.u32()?)?,
                 4..=7 => (),
                 8 => {
-                    let k = public_key(v.bytes()?)?;
+                    let k = public_key(v.bytes()?, token.allowed)?;
                     if self.keys.slice(self.keys.since(keys)).contains(&k) {
                         return Err(Error::Symbol);
                     }

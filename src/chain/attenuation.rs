@@ -82,6 +82,9 @@ pub fn seal_for_read<'out>(
     let signature = SigningKey::from_bytes(seed)
         .sign(&msg.scratch[..msg.len])
         .to_bytes();
+    if revoked.contains(&signature) {
+        return Err(Error::Revoked);
+    }
     msg.len = 0;
     for part in [READ.as_slice(), &[0; 4], &public, &signature] {
         msg.push(part)?;
@@ -89,29 +92,36 @@ pub fn seal_for_read<'out>(
     let seal = ephemeral.sign(&msg.scratch[..msg.len]).to_bytes();
 
     // Fixed-size SignedBlock (126 bytes) followed by Proof.finalSignature.
-    let mut encoded = Message {
-        scratch: dest,
-        len: 0,
-    };
-    for part in [
-        prefix,
-        &[26, 126, 10, 18],
-        READ,
-        &[18, 36, 8, 0, 18, 32],
-        &public,
-        &[26, 64],
-        &signature,
-        &[40, 1, 34, 66, 18, 64],
-        &seal,
-    ] {
-        encoded.push(part)?;
-    }
-    if encoded.len != len {
-        return Err(Error::Malformed);
-    }
-    let child = verify(dest, root, revoked, scratch)?;
-    if !child.sealed || child.count != chain.count + 1 {
-        return Err(Error::Proof);
+    let result = (|| {
+        let mut encoded = Message {
+            scratch: dest,
+            len: 0,
+        };
+        for part in [
+            prefix,
+            &[26, 126, 10, 18],
+            READ,
+            &[18, 36, 8, 0, 18, 32],
+            &public,
+            &[26, 64],
+            &signature,
+            &[40, 1, 34, 66, 18, 64],
+            &seal,
+        ] {
+            encoded.push(part)?;
+        }
+        if encoded.len != len {
+            return Err(Error::Malformed);
+        }
+        let child = verify(dest, root, revoked, scratch)?;
+        if !child.sealed || child.count != chain.count + 1 {
+            return Err(Error::Proof);
+        }
+        Ok(())
+    })();
+    if let Err(e) = result {
+        dest.fill(0);
+        return Err(e);
     }
     Ok(dest)
 }

@@ -2,6 +2,8 @@
 name = "biscuit-embedded"
 version = "0.1.0"
 edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/davlgd/biscuit-embedded"
 publish = false
 description = "Bounded, allocation-free Ed25519 Biscuit verifier for embedded Rust"
 

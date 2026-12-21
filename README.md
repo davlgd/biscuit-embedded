@@ -2,7 +2,7 @@
 
 Verify Ed25519 Biscuit tokens and evaluate a bounded Datalog profile offline. This experimental Rust library targets constrained devices. It uses `no_std`, forbids unsafe code in the crate, has no allocator and depends directly on ed25519-dalek 3.0.0. The independent firmware benchmark contains an ESP-IDF entry point and a small Rust FFI adapter.
 
-The implementation covers a subset of [Biscuit 7.0.0](https://docs.rs/biscuit-auth/7.0.0/biscuit_auth/). The [compatibility report](REPORT.md) lists supported operations, memory costs and the cases still outside the profile. No physical board was used.
+The implementation covers a subset of [Biscuit 7.0.0](https://docs.rs/biscuit-auth/7.0.0/biscuit_auth/). The [compatibility report](REPORT.md) lists supported operations, memory costs and the cases still outside the profile. The original measurements use emulation. Cross-compilation checks library portability only.
 
 ## Try it
 
@@ -57,6 +57,12 @@ A workspace retains input and application borrows for its lifetime. Resetting le
 
 ## Check the project
 
-Run `cargo test --locked` for host tests. Run `bash tools/check.sh` for formatting, lint, host debug and release tests, the example, docs, two core-only RISC-V builds and the saved measurements. The latter requires rust-src, rustfmt, Clippy, Python 3.12+ and Bash. The bare-metal build uses a scoped RUSTC_BOOTSTRAP setting for Cargo build-std. Dependencies are locked. The sysroot follows the installed Rust toolchain.
+Run `cargo test --locked` for host tests. Run `bash tools/check.sh` for formatting, lint, host debug and release tests, the example, docs, core-only builds for RV32IMC, RV32IMAC, Armv7E-M, Armv8-M Mainline and WebAssembly and the saved measurements. The latter requires rust-src, rustfmt, Clippy, Python 3.12+ and Bash. The bare-metal build uses a scoped RUSTC_BOOTSTRAP setting for Cargo build-std. Dependencies are locked. The sysroot follows the installed Rust toolchain.
 
 [tools/corpus.py](tools/corpus.py) regenerates the fixtures and typed requests from a local, SHA-256-checked biscuit-auth 7.0.0 crate archive. The translation is restricted to that fixture grammar. See [test material](tests/v7-notice.md). Never use the samples for real access. [AGENTS.md](AGENTS.md) records the review process.
+
+## Contribute
+
+This independent implementation is experimental. The application must supply its trusted root and fresh revocation policy. Use [the review guide](AGENTS.md) and run the checks above. AI-assisted contributions are welcome without mandatory disclosure. Report security concerns privately to the maintainer. Keep tokens and device credentials out of issues and logs.
+
+Distributed under [Apache-2.0](LICENSE). The [C implementation](https://github.com/davlgd/biscuit-c) is separate. See also [shared tests](https://github.com/davlgd/biscuit-embedded-tests) and [Atelier](https://github.com/davlgd/biscuit-atelier).

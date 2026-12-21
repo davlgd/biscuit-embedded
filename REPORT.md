@@ -4,6 +4,10 @@ Original board measurements from 0.1.0, 17 December 2026. All board builds and t
 
 ## Compatibility
 
+Version 0.4.0 adds an explicit mixed-chain policy. The [profile tests](tests/conformance.rs) match 42 of 54 outcomes by default, 44 with either curve and 46 with both. Eight Datalog validations remain unsupported. Samples 036, 037, 040 and 041 use real application requests, Ed25519 roots, open proofs and three revocation identifiers apiece. [Sealed fixtures](tests/ecdsa.rs) cover ECDSA roots and transitions back to Ed25519. The original measurements below apply to the historical default build.
+
+### Ed25519 baseline
+
 The [corpus test](tests/conformance.rs) exercises 54 validations over 41 official samples from biscuit-auth 7.0.0. It compares outcomes by error category or the index of the allowing policy. It does not compare the text or the full list of failing checks. The host test translates supported sample authorizers to typed Rust. There is no runtime Datalog source parser.
 
 | Stage | Observations |

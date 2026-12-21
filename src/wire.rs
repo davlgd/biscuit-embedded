@@ -22,9 +22,6 @@ impl<'a> Value<'a> {
     pub fn u32(self) -> Result<u32> {
         self.number()?.try_into().map_err(|_| Error::Malformed)
     }
-    pub fn array<const N: usize>(self) -> Result<&'a [u8; N]> {
-        self.bytes()?.try_into().map_err(|_| Error::Malformed)
-    }
 }
 
 pub(crate) fn once<T>(slot: &mut Option<T>, value: T) -> Result<()> {

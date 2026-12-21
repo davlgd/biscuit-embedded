@@ -1,6 +1,6 @@
 # Embedded verification results
 
-17 December 2026. All builds and tests were local. No USB, hardware, radio, storage or transport workload was involved.
+Original board measurements from 0.1.0, 17 December 2026. All board builds and tests were local. No USB, hardware, radio, storage or transport workload was involved.
 
 ## Compatibility
 
@@ -9,14 +9,14 @@ The [corpus test](tests/conformance.rs) exercises 54 validations over 41 officia
 | Stage | Observations |
 | --- | --- |
 | Envelope and chain | 32 authenticated tokens, five expected format or signature errors and four unsupported ECDSA tokens. The test compares recorded Ed25519 revocation ids where available. |
-| Decode after authentication | 23 decoded, unbound variable in 018, forward symbol reference in 039, seven outside the supported language. |
-| End-to-end | 40 matching outcomes of 50 Ed25519 validations. Ten explicitly unsupported Ed25519 validations and four ECDSA validations are reported separately. |
+| Decode after authentication | 24 decoded, unbound variable in 018, forward symbol reference in 039, six outside the supported language. |
+| End-to-end | 42 matching outcomes of 50 Ed25519 validations. Eight explicitly unsupported Ed25519 validations and four ECDSA validations are reported separately. |
 
-The [per-case results](measurements/outcomes.txt) use zero-based validation indexes. For the ten unsupported Datalog validations the harness supplies an empty application request and requires the decoder to return Unsupported before the policy stage. The relevant token features include regex (014, 017), lazy expressions and closures (032), collections and type operations (033, 034), external functions (035) and try expressions (038). Samples can exercise several features at once. The four ECDSA samples are 036, 037, 040 and 041. These 14 refusals are excluded from the 40 matches.
+The [per-case results](measurements/outcomes.txt) use zero-based validation indexes. For the eight unsupported Datalog validations the harness supplies an empty application request and requires the decoder to return Unsupported before the policy stage. The relevant token features include extended regex and sets (017), lazy expressions and closures (032), collections and type operations (033, 034), external functions (035) and try expressions (038). Samples can exercise several features at once. The four ECDSA samples are 036, 037, 040 and 041. These 12 refusals are excluded from the 42 matches.
 
 The binary profile accepts Ed25519 signature formats 0 and 1, sealed and open proofs, and version 1 external signatures on third-party blocks. It applies [Dalek strict verification](https://docs.rs/ed25519-dalek/3.0.0/ed25519_dalek/struct.VerifyingKey.html#method.verify_strict). The manual Protobuf decoder accepts minimal varints and known fields in the projected schema. It rejects duplicate singular fields, unknown fields, unsupported wire types and invalid references. First-party blocks see only the symbol and public-key prefix through their own block. Each external block has isolated tables.
 
-Datalog block versions 3 through 6 have feature gates. The subset includes facts, joins, derived facts, authority, previous and signing-key scopes, existential and nonempty universal checks, reject, ordered allow and deny policies, integers, dates, booleans, null, strings, bytes and flat homogeneous sets. Expressions support checked integer arithmetic, bitwise operations, comparisons, eager Boolean operators, type names, lengths, string matching by prefix, suffix or substring, and set membership. String concatenation is unsupported at evaluation. Set union and intersection, arrays, maps, regex, closures, FFI and try expressions are outside the profile. The typed application API offers scalar arguments and a smaller set of comparison filters. Limits or unsupported operations never fall through to an allow decision.
+Datalog block versions 3 through 6 have feature gates. The subset includes facts, joins, derived facts, authority, previous and signing-key scopes, existential and nonempty universal checks, reject, ordered allow and deny policies, integers, dates, booleans, null, strings, bytes and flat homogeneous sets. Expressions support checked integer arithmetic, bitwise operations, comparisons, eager Boolean operators, type names, lengths, string matching by prefix, suffix or substring, and set membership. String concatenation is unsupported at evaluation. Set union and intersection, arrays, maps, general regex, closures, FFI and try expressions are outside the profile. The typed application API offers scalar arguments and a smaller set of comparison filters. Limits or unsupported operations never fall through to an allow decision.
 
 ## Resource contract
 

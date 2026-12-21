@@ -3,6 +3,7 @@ use crate::{Error, Result, Verified};
 mod api;
 mod decode;
 mod eval;
+mod matches;
 pub use api::*;
 
 const APP: u16 = 1 << crate::MAX_BLOCKS;
@@ -195,7 +196,9 @@ impl<'a> Workspace<'a> {
         self.rules.len = 0;
         self.checks.len = 0;
     }
-    fn stats(&self) -> Stats {
+    /// Occupied slots at the end of the last operation, possibly partial
+    /// on failure. Counts do not grant access or predict future usage.
+    pub fn stats(&self) -> Stats {
         Stats {
             facts: self.facts.all().len(),
             rules_and_queries: self.rules.all().len(),

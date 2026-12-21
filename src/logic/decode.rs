@@ -293,6 +293,15 @@ impl<'a> Workspace<'a> {
                             c.require(6)?;
                             Op::Unary(3)
                         }
+                        (3, 8) => {
+                            let Some(Op::Value(Term::Str(s))) =
+                                self.ops.slice(self.ops.since(start)).last()
+                            else {
+                                return Err(Error::Unsupported);
+                            };
+                            matches::Pattern::parse(s)?;
+                            Op::Binary(8)
+                        }
                         (3, n @ (0..=7 | 9..=14)) => Op::Binary(n),
                         (3, n @ 17..=20) => {
                             c.require(4)?;

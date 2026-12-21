@@ -115,7 +115,7 @@ for i, t in enumerate(test["testcases"], 1):
         if i in (36, 37, 40, 41):
             expected = "Algorithm"
             code = ""
-        elif i in (14, 17, 32, 33, 34, 35, 38):
+        elif i in (17, 32, 33, 34, 35, 38):
             expected = "Unsupported"
             code = ""
         elif r["type"] == "ok":

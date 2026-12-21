@@ -19,7 +19,7 @@ fn blocks() {
         match n {
             18 => assert_eq!(res, Err(Error::Unbound)),
             39 => assert_eq!(res, Err(Error::Symbol)),
-            14 | 17 | 32..=35 | 38 => assert_eq!(res, Err(Error::Unsupported)),
+            17 | 32..=35 | 38 => assert_eq!(res, Err(Error::Unsupported)),
             _ => assert!(res.is_ok(), "{n} {res:?}"),
         }
     }

@@ -145,6 +145,17 @@ pub enum Decision {
     NoMatch,
 }
 
+impl Decision {
+    /// The matching allow policy, if any. An error is never a grant.
+    pub fn allowed_policy(result: Result<Self>) -> Option<usize> {
+        if let Ok(Self::Allow { policy }) = result {
+            Some(policy)
+        } else {
+            None
+        }
+    }
+}
+
 fn bounded(t: Term<'_>) -> Result<()> {
     match t {
         Term::Str(s) if s.len() > crate::MAX_TOKEN => Err(Error::Limit),

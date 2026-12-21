@@ -66,3 +66,9 @@ Run `cargo test --locked` for host tests. Run `bash tools/check.sh` for formatti
 This independent implementation is experimental. The application must supply its trusted root and fresh revocation policy. Use [the review guide](AGENTS.md) and run the checks above. AI-assisted contributions are welcome without mandatory disclosure. Report security concerns privately to the maintainer. Keep tokens and device credentials out of issues and logs.
 
 Distributed under [Apache-2.0](https://github.com/davlgd/biscuit-embedded/blob/main/LICENSE). The [C implementation](https://github.com/davlgd/biscuit-c) is separate. See also [shared tests](https://github.com/davlgd/biscuit-embedded-tests) and [Atelier](https://github.com/davlgd/biscuit-atelier).
+
+## Changes in 0.2
+
+Use `Decision::allowed_policy(result)` to extract the index of a successful allow. It returns `None` on all denials and errors. The counters from `Workspace::stats()` may be partial after a failure. Verification resets them before starting each `decide`.
+
+Datalog `matches` accepts a literal pattern with up to 48 atoms. Supported atoms are ASCII letters and digits, space, underscore, slash, hyphen, dot (one Unicode scalar except LF) and one inclusive range such as `[0-9]` with ASCII alphanumeric endpoints. A single trailing `+` on an atom requires one or more occurrences. Search is unanchored. Other operators and dynamic patterns are rejected at decode time. Each atom visited for each input character costs a work step. There is no recursive search or allocation.

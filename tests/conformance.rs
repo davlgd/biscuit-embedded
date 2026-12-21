@@ -27,6 +27,13 @@ fn official_outcomes() {
         )
         .and_then(|v| Workspace::new().authorize(&v, request));
         println!("{index} test{n:03} {expected:?} {res:?}");
+        assert_eq!(
+            Decision::allowed_policy(res),
+            match expected {
+                Expected::Allow(p) => Some(*p),
+                _ => None,
+            }
+        );
         match expected {
             Expected::Allow(p) => assert_eq!(res, Ok(Decision::Allow { policy: *p })),
             Expected::FailedCheck => assert!(matches!(res, Ok(Decision::FailedCheck { .. }))),
@@ -48,5 +55,5 @@ fn official_outcomes() {
         }
         matched += 1;
     }
-    assert_eq!((matched, unsupported, ecdsa), (40, 10, 4));
+    assert_eq!((matched, unsupported, ecdsa), (42, 8, 4));
 }

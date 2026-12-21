@@ -58,6 +58,8 @@ fn official_outcomes() {
     assert_eq!((matched, unsupported, ecdsa), (42, 8, 4));
 }
 
+const ECDSA_REQUEST: Request<'static, 'static> = include!("v7/ecdsa_request.rs");
+
 fn profile() -> Trust<'static> {
     let mut trust = Trust::from(Root::new(include_bytes!("v7/root.pub")));
     #[cfg(feature = "p256")]
@@ -81,6 +83,11 @@ fn explicit_policy_outcomes() {
     let mut matched = 0;
     for (n, expected, request) in CASES {
         let bytes = std::fs::read(format!("tests/v7/{n}.bc")).unwrap();
+        let request = if matches!(expected, Expected::Algorithm) {
+            &ECDSA_REQUEST
+        } else {
+            request
+        };
         let decision = Workspace::new().decide_with(&bytes, profile(), &[], &mut scratch, request);
         if !compiled(*n) {
             assert_eq!(decision, Err(Error::Algorithm));
@@ -116,7 +123,7 @@ fn explicit_policy_outcomes() {
 #[test]
 fn proofs_revocations_and_third_party_scopes() {
     let mut scratch = [0; MAX_TOKEN + 256];
-    for (n, _, request) in CASES
+    for (n, _, _) in CASES
         .iter()
         .filter(|(n, _, _)| matches!(n, 36 | 37 | 40 | 41) && compiled(*n))
     {
@@ -173,7 +180,7 @@ fn proofs_revocations_and_third_party_scopes() {
                 let scopes = [scope];
                 let queries = [Q::new(&body).trusting(&scopes)];
                 let policies = [Policy::allow(&queries)];
-                let policy = Request::new(request.facts, &policies);
+                let policy = Request::new(ECDSA_REQUEST.facts, &policies);
                 let result = Workspace::new().authorize(&token, &policy);
                 assert_eq!(Decision::allowed_policy(result).is_some(), allow);
             }

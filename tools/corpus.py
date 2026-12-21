@@ -108,12 +108,17 @@ def request(code):
 
 
 rows = []
+ecdsa_requests = set()
 for i, t in enumerate(test["testcases"], 1):
     for v in t["validations"].values():
         r = v["result"]
         code = v["authorizer_code"]
         if i in (36, 37, 40, 41):
             expected = "Algorithm"
+            # Preserve the shared Ed25519-only request corpus. The opt-in
+            # tests consume the actual authorizer for these four samples.
+            ecdsa_requests.add(request(code))
+            code = ""
         elif i in (17, 32, 33, 34, 35, 38):
             expected = "Unsupported"
             code = ""
@@ -134,3 +139,7 @@ for i, t in enumerate(test["testcases"], 1):
     + ",\n".join(rows)
     + "\n]\n"
 )
+
+# All four ECDSA cases in the pinned archive have the same authorizer.
+ecdsa_request, = ecdsa_requests
+(out / "ecdsa_request.rs").write_text(ecdsa_request + "\n")

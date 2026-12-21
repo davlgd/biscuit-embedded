@@ -47,11 +47,11 @@
 (33,Expected::Unsupported,Request{checks:&[],..Request::new(&[],&[])}),
 (34,Expected::Unsupported,Request{checks:&[],..Request::new(&[],&[])}),
 (35,Expected::Unsupported,Request{checks:&[],..Request::new(&[],&[])}),
-(36,Expected::Algorithm,Request{checks:&[],..Request::new(&[P::new("resource",&[Str("file1")]),P::new("operation",&[Str("read")])],&[Policy::allow(&[Q::always()])])}),
-(37,Expected::Algorithm,Request{checks:&[],..Request::new(&[P::new("resource",&[Str("file1")]),P::new("operation",&[Str("read")])],&[Policy::allow(&[Q::always()])])}),
+(36,Expected::Algorithm,Request{checks:&[],..Request::new(&[],&[])}),
+(37,Expected::Algorithm,Request{checks:&[],..Request::new(&[],&[])}),
 (38,Expected::Unsupported,Request{checks:&[],..Request::new(&[],&[])}),
 (38,Expected::Unsupported,Request{checks:&[],..Request::new(&[],&[])}),
 (39,Expected::Symbol,Request{checks:&[],..Request::new(&[],&[])}),
-(40,Expected::Algorithm,Request{checks:&[],..Request::new(&[P::new("resource",&[Str("file1")]),P::new("operation",&[Str("read")])],&[Policy::allow(&[Q::always()])])}),
-(41,Expected::Algorithm,Request{checks:&[],..Request::new(&[P::new("resource",&[Str("file1")]),P::new("operation",&[Str("read")])],&[Policy::allow(&[Q::always()])])})
+(40,Expected::Algorithm,Request{checks:&[],..Request::new(&[],&[])}),
+(41,Expected::Algorithm,Request{checks:&[],..Request::new(&[],&[])})
 ]

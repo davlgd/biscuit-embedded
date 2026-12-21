@@ -2,7 +2,7 @@
 
 Verify Ed25519 Biscuit tokens and evaluate a bounded Datalog profile offline. This experimental Rust library targets constrained devices. It uses `no_std`, forbids unsafe code in the crate, has no allocator and depends directly on ed25519-dalek 3.0.0. The independent firmware benchmark contains an ESP-IDF entry point and a small Rust FFI adapter.
 
-The implementation covers a subset of [Biscuit 7.0.0](https://docs.rs/biscuit-auth/7.0.0/biscuit_auth/). The [compatibility report](REPORT.md) lists supported operations, memory costs and the cases still outside the profile. The original measurements use emulation. Cross-compilation checks library portability only.
+The default verifier covers a subset of [Biscuit 7.0.0](https://docs.rs/biscuit-auth/7.0.0/biscuit_auth/). The [compatibility report](REPORT.md) lists supported operations, memory costs and the cases still outside the profile. The original measurements use emulation. Cross-compilation checks library portability only.
 
 ## Try it
 
@@ -72,3 +72,11 @@ Distributed under [Apache-2.0](https://github.com/davlgd/biscuit-embedded/blob/m
 Use `Decision::allowed_policy(result)` to extract the index of a successful allow. It returns `None` on all denials and errors. The counters from `Workspace::stats()` may be partial after a failure. Verification resets them before starting each `decide`.
 
 Datalog `matches` accepts a literal pattern with up to 48 atoms. Supported atoms are ASCII letters and digits, space, underscore, slash, hyphen, dot (one Unicode scalar except LF) and one inclusive range such as `[0-9]` with ASCII alphanumeric endpoints. A single trailing `+` on an atom requires one or more occurrences. Search is unanchored. Other operators and dynamic patterns are rejected at decode time. Each atom visited for each input character costs a work step. There is no recursive search or allocation.
+
+## Optional delegation in 0.3
+
+Enable `attenuation` for `seal_for_read`. It verifies an open Ed25519 chain and its revocation identifiers, appends the single check `check if operation("read");` and verifies the sealed output. This helper makes no access decision. It requires a first-party chain without a root id, one to seven blocks, and a canonical open proof at the end. Set the minimum parent signature version with `Root`. The new block always uses signature version 1. Its standard symbols require no additions to the parent symbol table.
+
+**Trust contract.** The application must supply exactly one operation fact per decision. Reserve this predicate for the application. In particular, a trusted issuer or trusted rule supplying a second operation could satisfy the check on a write. Use an issuer and policies that enforce this contract. Every consumer must still authorize the resulting chain and check current revocations. The open parent retains its original rights.
+
+The caller supplies a fresh, independent 32-byte seed from a cryptographically secure generator for each seal. Erase it after use. Protect and erase the open parent and temporary storage. Never log any of them. Output needs 160 bytes beyond the parent length and must fit MAX_TOKEN. Use only a successful returned slice. The [Unix interop harness](https://github.com/davlgd/biscuit-embedded/blob/main/examples/delegate.rs) accepts disposable fixture data only. It reads a public root followed by a binary open token from stdin and writes the sealed child to stdout.
